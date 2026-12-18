@@ -9,4 +9,4 @@ Siga quatro passos: rendimento, insumos e despesas, mão de obra e margem. O pre
 - Custo por unidade = custo total da receita ÷ rendimento
 - Preço = custo por unidade ÷ (1 − margem), arredondado para cima
 
-Os dados ficam salvos no navegador de quem usa. É só abrir o `index.html`, sem instalar nada.
+Sem configuração, os dados ficam salvos no navegador de quem usa. Para o grupo todo compartilhar os mesmos dados numa planilha do Google (com histórico de cada salvamento), siga [COMO-CONFIGURAR.md](COMO-CONFIGURAR.md).

@@ -70,6 +70,13 @@ footer{border-top:1px solid var(--line);color:var(--soft);font-size:14px}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
+#sync{position:sticky;bottom:0;z-index:5;background:var(--card);border-top:2px solid var(--line);padding:10px max(5vw,16px)}
+#sync .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#sync .st{flex:1 1 220px;font-size:15px}
+#sync .st b{display:block}
+#sync .st.warn b{color:var(--red)}
+#sync input{width:150px;flex:0 1 150px}
+#sync .btn{padding:8px 14px}
 @media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}
 .row{grid-template-columns:repeat(2,minmax(0,1fr)) 44px}
 .row .f-nome{grid-column:1/3}.row .x{grid-column:3;grid-row:1}
@@ -140,26 +147,36 @@ footer{border-top:1px solid var(--line);color:var(--soft);font-size:14px}
       <button class="btn warn" id="del">Excluir produto</button>
       <button class="btn" id="undo" disabled>Desfazer</button>
     </div>
-    <p class="note">Geleia e abacaxi em calda vêm da planilha da oficina. Os dados ficam salvos neste navegador.</p>
+    <p class="note" id="nota">Geleia e abacaxi em calda vêm da planilha da oficina. Os dados ficam salvos neste navegador.</p>
   </section>
 </div></main>
 <footer class="band"><div class="wrap">Economia Solidária · Custos e precificação de produtos</div></footer>
+<div id="sync" hidden><div class="wrap">
+  <div class="st" id="syncSt" role="status" aria-live="polite"><b>Conectando à planilha…</b></div>
+  <input id="quem" placeholder="Seu nome" aria-label="Seu nome (vai para o histórico)" autocomplete="name">
+  <input id="senha" type="password" placeholder="Senha do grupo" aria-label="Senha do grupo">
+  <button class="btn main" id="salvar">Salvar na planilha</button>
+  <button class="btn" id="recarregar">Recarregar da planilha</button>
+  <button class="btn warn" id="forcar" hidden>Salvar por cima</button>
+</div></div>
 <div id="toast" role="status"></div>
 
 <script>
 {
-const KEY='precificacao-oficinas-v1';
+// Cole aqui o link do App da Web do Google Apps Script (termina em /exec). Vazio = só neste navegador.
+const SHEETS_URL='';
+const KEY='precificacao-oficinas-v1', SKEY='precificacao-senha', QKEY='precificacao-quem';
 const CATS=[['ing','Ingrediente','--c1'],['emb','Embalagem','--c2'],['desp','Gás e despesas','--c3']];
 const it=(n,c,preco,cont,u,q,por=false)=>({n,c,preco,cont,u,q,por});
 const SEED={sel:0,prods:[
- {nome:'Geleia de abacaxi com pimenta',rend:5,uni:'pote',tam:'200 g',min:60,hora:30,marg:30,arr:'0.5',itens:[
+ {id:'p1',nome:'Geleia de abacaxi com pimenta',rend:5,uni:'pote',tam:'200 g',min:60,hora:30,marg:30,arr:'0.5',itens:[
   it('Abacaxi (1 unidade)','ing',7.99,1,'unidade',1),
   it('Açúcar (pacote 2 kg)','ing',8.75,2000,'g',700),
   it('Pimenta dedo-de-moça (bandeja)','ing',7.99,10,'unidade',1),
   it('Pote de vidro com tampa','emb',2,1,'unidade',1,true),
   it('Rótulo','emb',0.3,1,'unidade',1,true),
   it('Gás e despesas','desp',2.5,1,'receita',1)]},
- {nome:'Abacaxi em calda',rend:6,uni:'pote',tam:'300 ml',min:40,hora:30,marg:30,arr:'0.5',itens:[
+ {id:'p2',nome:'Abacaxi em calda',rend:6,uni:'pote',tam:'300 ml',min:40,hora:30,marg:30,arr:'0.5',itens:[
   it('Abacaxi (1 unidade)','ing',7.99,1,'unidade',1),
   it('Açúcar (pacote 2 kg)','ing',8.75,2000,'g',600),
   it('Água','ing',0,1,'litro',1),
@@ -167,11 +184,12 @@ const SEED={sel:0,prods:[
   it('Pote de vidro com tampa','emb',2,1,'unidade',1,true),
   it('Rótulo','emb',0.3,1,'unidade',1,true),
   it('Gás e despesas','desp',0.83,1,'receita',1)]},
- {nome:'Velas artesanais',rend:1,uni:'vela',tam:'',min:0,hora:30,marg:30,arr:'0.5',itens:[]},
- {nome:'Sabonete',rend:1,uni:'sabonete',tam:'',min:0,hora:30,marg:30,arr:'0.5',itens:[]},
- {nome:'Hambúrguer de peixe',rend:1,uni:'hambúrguer',tam:'',min:0,hora:30,marg:30,arr:'0.5',itens:[]}
+ {id:'p3',nome:'Velas artesanais',rend:1,uni:'vela',tam:'',min:0,hora:30,marg:30,arr:'0.5',itens:[]},
+ {id:'p4',nome:'Sabonete',rend:1,uni:'sabonete',tam:'',min:0,hora:30,marg:30,arr:'0.5',itens:[]},
+ {id:'p5',nome:'Hambúrguer de peixe',rend:1,uni:'hambúrguer',tam:'',min:0,hora:30,marg:30,arr:'0.5',itens:[]}
 ]};
 let S, hist=[];
+const newId=()=>'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const $=i=>document.getElementById(i);
 const brl=v=>isFinite(v)?v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):'–';
 const num=v=>{const x=parseFloat(String(v).replace(',','.'));return isFinite(x)?x:0};
@@ -179,7 +197,7 @@ const fmt=(v,d=2)=>isFinite(v)?v.toLocaleString('pt-BR',{maximumFractionDigits:d
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const P=()=>S.prods[S.sel];
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-function snap(){hist.push(JSON.stringify(S));if(hist.length>30)hist.shift();$('undo').disabled=false}
+function snap(d=true){if(d)S.dirty=true;hist.push(JSON.stringify(S));if(hist.length>30)hist.shift();$('undo').disabled=false}
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1800)}
 
 function calc(p){
@@ -244,25 +262,25 @@ function update(){
    <p>${st>0?`Arredondando para cima em ${brl(st)}`:'Sem arredondamento'}: <b>${brl(r.sug)}</b></p>`;
   renderTabs();
 }
-function full(){renderFields();renderItems();update();save()}
+function full(){renderFields();renderItems();update();save();syncSt()}
 
 document.addEventListener('input',e=>{
   const t=e.target,p=P();
   if(t.dataset.p){p[t.dataset.p]=t.type==='number'?t.value:t.value;}
   else if(t.dataset.k){const i=+t.closest('.row').dataset.i;p.itens[i][t.dataset.k]=t.type==='checkbox'?t.checked:t.value}
   else return;
-  update();save();
+  S.dirty=true;update();save();syncSt();
 });
-document.addEventListener('focusin',e=>{if(e.target.matches('[data-p],[data-k]')&&!e.target._s){snap();e.target._s=1;e.target.addEventListener('blur',()=>e.target._s=0,{once:true})}});
+document.addEventListener('focusin',e=>{if(e.target.matches('[data-p],[data-k]')&&!e.target._s){snap(false);e.target._s=1;e.target.addEventListener('blur',()=>e.target._s=0,{once:true})}});
 document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
   if(t.dataset.t!==undefined){
-    if(t.dataset.t==='new'){snap();S.prods.push({nome:'Novo produto',rend:1,uni:'unidade',tam:'',min:0,hora:30,marg:30,arr:'0.5',itens:[]});S.sel=S.prods.length-1;full();$('fNome').select();}
+    if(t.dataset.t==='new'){snap();S.prods.push({id:newId(),nome:'Novo produto',rend:1,uni:'unidade',tam:'',min:0,hora:30,marg:30,arr:'0.5',itens:[]});S.sel=S.prods.length-1;full();$('fNome').select();}
     else{S.sel=+t.dataset.t;full()}
   }
   else if(t.dataset.del!==undefined){snap();P().itens.splice(+t.dataset.del,1);full()}
   else if(t.id==='addItem'){snap();P().itens.push(it('','ing','','','g',''));full();$('n'+(P().itens.length-1)).focus()}
-  else if(t.id==='dup'){snap();const c=JSON.parse(JSON.stringify(P()));c.nome+=' (cópia)';S.prods.push(c);S.sel=S.prods.length-1;full()}
+  else if(t.id==='dup'){snap();const c=JSON.parse(JSON.stringify(P()));c.nome+=' (cópia)';c.id=newId();S.prods.push(c);S.sel=S.prods.length-1;full()}
   else if(t.id==='del'){if(S.prods.length<2)return toast('É preciso ter pelo menos um produto');snap();S.prods.splice(S.sel,1);S.sel=Math.max(0,S.sel-1);full();toast('Produto excluído · use Desfazer para voltar')}
   else if(t.id==='undo'){if(!hist.length)return;S=JSON.parse(hist.pop());$('undo').disabled=!hist.length;full()}
   else if(t.id==='copyTxt'||t.id==='copyTab'){
@@ -287,8 +305,66 @@ function start(d){
   if(!s){try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}}
   S=s&&s.prods&&s.prods.length?s:JSON.parse(JSON.stringify(SEED));
   if(S.sel>=S.prods.length)S.sel=0;
+  S.prods.forEach(p=>{if(!p.id)p.id=newId()});
   full();
+  if(SHEETS_URL){
+    $('sync').hidden=false;
+    $('nota').textContent='Os dados ficam guardados na planilha do grupo. Cada salvamento também vai para a aba Histórico, que nunca é apagada.';
+    try{$('senha').value=localStorage.getItem(SKEY)||'';$('quem').value=localStorage.getItem(QKEY)||''}catch(e){}
+    carregar(false);
+  }
 }
+
+// ---- Planilha do Google ----
+let ocupado=false, aviso='';
+function syncSt(){
+  if(!SHEETS_URL)return;
+  const st=$('syncSt');
+  let t,sub,warn=false;
+  if(ocupado){t=ocupado;sub='Aguarde…'}
+  else if(aviso){t=aviso;sub='';warn=true}
+  else if(S.dirty){t='Alterações ainda não salvas';sub='Clique em “Salvar na planilha” para o grupo ver.';warn=true}
+  else{t='Tudo salvo na planilha';sub=S.salvoEm?('Última sincronização: '+S.salvoEm):''}
+  st.className='st'+(warn?' warn':'');
+  st.innerHTML='<b>'+esc(t)+'</b>'+esc(sub);
+  $('salvar').disabled=!!ocupado;$('recarregar').disabled=!!ocupado;
+}
+const agora=()=>new Date().toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+async function carregar(forcar){
+  if(!forcar&&S.dirty){aviso='';syncSt();return}
+  ocupado='Carregando da planilha…';syncSt();
+  try{
+    const r=await fetch(SHEETS_URL,{cache:'no-store'}).then(x=>x.json());
+    if(!r.ok)throw new Error(r.erro||'erro');
+    if(r.prods&&r.prods.length){
+      const id=P()&&P().id;
+      S.prods=r.prods.map(p=>Object.assign({id:newId(),itens:[]},p));
+      S.sel=Math.max(0,S.prods.findIndex(p=>p.id===id));
+      S.versao=r.versao||'';S.dirty=false;S.salvoEm=agora();hist=[];$('undo').disabled=true;
+    }else{S.dirty=true;aviso='';toast('A planilha está vazia: salve para enviar estes produtos')}
+    aviso='';$('forcar').hidden=true;
+  }catch(e){aviso='Não foi possível ler a planilha. Usando os dados deste computador.'}
+  ocupado=false;full();
+}
+async function salvar(forcar){
+  const senha=$('senha').value;
+  if(!senha){aviso='Digite a senha do grupo para salvar.';syncSt();$('senha').focus();return}
+  try{localStorage.setItem(SKEY,senha);localStorage.setItem(QKEY,$('quem').value)}catch(e){}
+  ocupado='Salvando na planilha…';syncSt();
+  const prods=S.prods.map(p=>Object.assign({},p,{calc:calc(p)}));
+  try{
+    const r=await fetch(SHEETS_URL,{method:'POST',body:JSON.stringify({senha,quem:$('quem').value,base:S.versao||'',forcar:!!forcar,prods})}).then(x=>x.json());
+    if(r.ok){S.versao=r.versao;S.dirty=false;S.salvoEm=agora();aviso='';$('forcar').hidden=true;toast('Salvo na planilha')}
+    else if(r.erro==='senha'){aviso='Senha errada.';$('senha').select()}
+    else if(r.erro==='conflito'){aviso='Alguém mudou a planilha depois que você abriu. Recarregue para ver a versão nova, ou salve por cima (a versão anterior fica no Histórico).';$('forcar').hidden=false}
+    else aviso=r.erro||'Erro ao salvar.';
+  }catch(e){aviso='Sem conexão com a planilha. Suas alterações continuam neste computador.'}
+  ocupado=false;save();syncSt();
+}
+$('salvar').addEventListener('click',()=>salvar(false));
+$('forcar').addEventListener('click',()=>salvar(true));
+$('recarregar').addEventListener('click',()=>{if(S.dirty&&!$('recarregar').dataset.ok){$('recarregar').dataset.ok=1;$('recarregar').textContent='Clique de novo: descarta o que não foi salvo';setTimeout(()=>{delete $('recarregar').dataset.ok;$('recarregar').textContent='Recarregar da planilha'},4000);return}
+  delete $('recarregar').dataset.ok;$('recarregar').textContent='Recarregar da planilha';carregar(true)});
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
