@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Precificação de oficinas</title>
+<meta name="claude:search" content="Calculadora de precificação para produtos artesanais de oficinas de economia solidária, como geleia, abacaxi em calda, velas, sabonete e hambúrguer de peixe. A pessoa lista os insumos com preço pago e quantidade usada, informa tempo de trabalho, rendimento e margem, e vê o custo por unidade e o preço sugerido. Fundo amarelo, passo a passo numerado em quatro etapas, barra de composição do preço. Também chamada de planilha de custos, ficha técnica ou formação de preço de venda.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#14120c);--ink:light-dark(#1d1a14,#f3eedf);--soft:light-dark(#6b6556,#a9a28f);
+--sun:light-dark(#ffc72c,#3a2e06);--onsun:light-dark(#1d1a14,#ffd760);--line:light-dark(#e6e0cf,#2e2a1f);
+--card:light-dark(#fbf8ef,#1c1a12);--red:light-dark(#d9361f,#ff6a50);--field:light-dark(#fff,#0f0d08);
+--c1:light-dark(#e3a400,#e8b52a);--c2:light-dark(#2c6fb5,#5d9be0);--c3:light-dark(#9a9384,#7c766a);--c4:light-dark(#d9361f,#ff6a50);--c5:light-dark(#1d1a14,#f3eedf)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(22px,3.5vw,48px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--sun);color:var(--onsun)}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 6px;font-weight:800;letter-spacing:-.01em}
+header p{margin:0;max-width:62ch}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 0}
+.tabs button{border:2px solid var(--onsun);background:transparent;color:var(--onsun);border-radius:999px;padding:9px 16px;font:500 15px Rubik,sans-serif;min-height:44px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--onsun);color:var(--sun)}
+.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:end;margin-top:26px}
+.price small{display:block;font-size:17px;font-weight:500}
+.price b{display:block;font-size:clamp(56px,10vw,112px);line-height:.95;font-weight:800;letter-spacing:-.03em}
+.price span{font-size:17px}
+.mini{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px;border-top:3px solid var(--onsun);padding-top:12px}
+.mini div{font-size:14px}.mini b{display:block;font-size:24px;font-weight:700}
+.bar{display:flex;height:22px;border-radius:6px;overflow:hidden;margin-top:18px;background:var(--line)}
+.bar i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;margin-top:8px}
+.legend span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;background:var(--c);vertical-align:-1px}
+main .wrap{display:grid;gap:clamp(28px,4vw,48px)}
+section h2{font-size:clamp(22px,2.6vw,28px);margin:0 0 4px;line-height:1.15;display:flex;gap:12px;align-items:center}
+section h2 em{font-style:normal;flex:none;width:38px;height:38px;border-radius:50%;background:var(--sun);color:var(--onsun);display:grid;place-items:center;font-size:19px}
+.hint{color:var(--soft);margin:0 0 14px;max-width:72ch}
+label{display:block;font-size:14px;color:var(--soft);margin-bottom:4px}
+input,select{font:16px Rubik,sans-serif;color:var(--ink);background:var(--field);border:1.5px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--c2);outline-offset:2px}
+input[type=number]{text-align:right}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.items{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1.2fr) repeat(2,minmax(0,1fr)) minmax(0,.9fr) minmax(0,1fr) minmax(0,1.1fr) 44px;gap:8px;align-items:end;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+.row .out{font-weight:700;font-size:18px;text-align:right;padding-bottom:9px;white-space:nowrap}
+.row .unit{font-size:13px;color:var(--soft);text-align:right;padding-bottom:12px;white-space:nowrap}
+.row .x{background:none;border:0;color:var(--soft);font-size:24px;width:44px;height:44px;cursor:pointer;border-radius:8px}
+.row .x:hover{color:var(--red)}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--soft);grid-column:1/-1;margin:0}
+.chk input{width:20px;min-height:20px;height:20px;accent-color:var(--red)}
+.head{display:grid;grid-template-columns:inherit}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.btn{font:500 15px Rubik,sans-serif;min-height:44px;padding:10px 18px;border-radius:10px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.btn.main{background:var(--ink);color:var(--bg)}
+.btn.warn{border-color:var(--red);color:var(--red)}
+.empty{border:2px dashed var(--line);border-radius:12px;padding:22px;text-align:center;color:var(--soft)}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0;border-top:3px solid var(--ink)}
+.sum div{padding:14px 14px 14px 0;border-bottom:1px solid var(--line)}
+.sum div span{display:block;font-size:14px;color:var(--soft)}
+.sum div b{font-size:26px;font-weight:700}
+.sum div.hl b{color:var(--red);font-size:32px}
+.formula{background:var(--card);border-radius:12px;padding:14px 16px;margin-top:16px;font-size:15px}
+.formula p{margin:4px 0}
+.note{font-size:13px;color:var(--soft)}
+footer{border-top:1px solid var(--line);color:var(--soft);font-size:14px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}
+.row{grid-template-columns:repeat(2,minmax(0,1fr)) 44px}
+.row .f-nome{grid-column:1/3}.row .x{grid-column:3;grid-row:1}
+.row .f-cat{grid-column:1/-1}
+.row .unit,.row .out{text-align:left;padding:0}
+.row .unit{grid-column:1}.row .out{grid-column:2/-1}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Precificação de oficinas</h1>
+  <p>Escolha o produto, preencha os insumos e o tempo de trabalho. O preço é calculado na hora, do mesmo jeito que na planilha.</p>
+  <div class="tabs" id="tabs" role="group" aria-label="Produtos"></div>
+  <div class="hero">
+    <div class="price"><small id="pLabel">Preço sugerido</small><b id="pBig">R$ 0,00</b><span id="pSub"></span>
+      <div class="bar" id="bar" aria-hidden="true"></div><div class="legend" id="legend"></div></div>
+    <div class="mini">
+      <div>Custo por unidade<b id="mCusto">–</b></div>
+      <div>Custo da receita<b id="mTotal">–</b></div>
+      <div>Faturamento<b id="mFat">–</b></div>
+      <div>Lucro da receita<b id="mLucro">–</b></div>
+    </div>
+  </div>
+</div></header>
+
+<main class="band"><div class="wrap">
+  <section>
+    <h2><em>1</em>Nome e rendimento</h2>
+    <p class="hint">Quantas unidades (potes, velas, sabonetes…) uma receita rende. Tudo é dividido por esse número no final.</p>
+    <div class="grid">
+      <div><label for="fNome">Nome do produto</label><input id="fNome" data-p="nome"></div>
+      <div><label for="fRend">Rendimento da receita</label><input id="fRend" type="number" min="0" step="any" data-p="rend"></div>
+      <div><label for="fUni">Chamar cada unidade de</label><input id="fUni" data-p="uni" placeholder="pote"></div>
+      <div><label for="fTam">Tamanho (opcional)</label><input id="fTam" data-p="tam" placeholder="200 g"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2><em>2</em>Insumos e despesas</h2>
+    <p class="hint">Para cada item: quanto você pagou, quanto vem na embalagem e quanto usou. O valor unitário é preço ÷ conteúdo; o custo é valor unitário × quantidade usada. Marque “um por unidade” para itens como pote e rótulo, que acompanham o rendimento.</p>
+    <div class="items" id="items"></div>
+    <div class="btns"><button class="btn main" id="addItem">Adicionar insumo</button></div>
+  </section>
+
+  <section>
+    <h2><em>3</em>Mão de obra</h2>
+    <p class="hint">O seu trabalho também é custo. Informe o tempo gasto para fazer uma receita e quanto vale uma hora do seu trabalho.</p>
+    <div class="grid">
+      <div><label for="fMin">Tempo de preparo (minutos)</label><input id="fMin" type="number" min="0" step="any" data-p="min"></div>
+      <div><label for="fHora">Valor da hora (R$)</label><input id="fHora" type="number" min="0" step="any" data-p="hora"></div>
+      <div><label>Custo da mão de obra</label><div class="out" id="oMao" style="font-size:24px;font-weight:700;padding-top:4px">–</div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2><em>4</em>Margem e preço final</h2>
+    <p class="hint">A margem é a parte do preço de venda que fica como sobra para o grupo. Com margem de 30%, o preço é o custo ÷ 0,70, e não o custo + 30%.</p>
+    <div class="grid">
+      <div><label for="fMarg">Margem desejada (%)</label><input id="fMarg" type="number" min="0" max="95" step="any" data-p="marg"></div>
+      <div><label for="fArr">Arredondar para cima em</label><select id="fArr" data-p="arr"><option value="0.1">R$ 0,10</option><option value="0.5">R$ 0,50</option><option value="1">R$ 1,00</option><option value="0">Não arredondar</option></select></div>
+    </div>
+    <div class="sum" id="sum" style="margin-top:20px"></div>
+    <div class="formula" id="formula"></div>
+    <div class="btns">
+      <button class="btn main" id="copyTxt">Copiar resumo</button>
+      <button class="btn" id="copyTab">Copiar tabela para planilha</button>
+      <button class="btn" id="dup">Duplicar produto</button>
+      <button class="btn warn" id="del">Excluir produto</button>
+      <button class="btn" id="undo" disabled>Desfazer</button>
+    </div>
+    <p class="note">Geleia e abacaxi em calda vêm da planilha da oficina. Os dados ficam salvos neste navegador.</p>
+  </section>
+</div></main>
+<footer class="band"><div class="wrap">Economia Solidária · Custos e precificação de produtos</div></footer>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const KEY='precificacao-oficinas-v1';
+const CATS=[['ing','Ingrediente','--c1'],['emb','Embalagem','--c2'],['desp','Gás e despesas','--c3']];
+const it=(n,c,preco,cont,u,q,por=false)=>({n,c,preco,cont,u,q,por});
+const SEED={sel:0,prods:[
+ {nome:'Geleia de abacaxi com pimenta',rend:5,uni:'pote',tam:'200 g',min:60,hora:30,marg:30,arr:'0.5',itens:[
+  it('Abacaxi (1 unidade)','ing',7.99,1,'unidade',1),
+  it('Açúcar (pacote 2 kg)','ing',8.75,2000,'g',700),
+  it('Pimenta dedo-de-moça (bandeja)','ing',7.99,10,'unidade',1),
+  it('Pote de vidro com tampa','emb',2,1,'unidade',1,true),
+  it('Rótulo','emb',0.3,1,'unidade',1,true),
+  it('Gás e despesas','desp',2.5,1,'receita',1)]},
+ {nome:'Abacaxi em calda',rend:6,uni:'pote',tam:'300 ml',min:40,hora:30,marg:30,arr:'0.5',itens:[
+  it('Abacaxi (1 unidade)','ing',7.99,1,'unidade',1),
+  it('Açúcar (pacote 2 kg)','ing',8.75,2000,'g',600),
+  it('Água','ing',0,1,'litro',1),
+  it('Essência de baunilha (frasco 30 g)','ing',5,30,'g',5),
+  it('Pote de vidro com tampa','emb',2,1,'unidade',1,true),
+  it('Rótulo','emb',0.3,1,'unidade',1,true),
+  it('Gás e despesas','desp',0.83,1,'receita',1)]},
+ {nome:'Velas artesanais',rend:1,uni:'vela',tam:'',min:0,hora:30,marg:30,arr:'0.5',itens:[]},
+ {nome:'Sabonete',rend:1,uni:'sabonete',tam:'',min:0,hora:30,marg:30,arr:'0.5',itens:[]},
+ {nome:'Hambúrguer de peixe',rend:1,uni:'hambúrguer',tam:'',min:0,hora:30,marg:30,arr:'0.5',itens:[]}
+]};
+let S, hist=[];
+const $=i=>document.getElementById(i);
+const brl=v=>isFinite(v)?v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):'–';
+const num=v=>{const x=parseFloat(String(v).replace(',','.'));return isFinite(x)?x:0};
+const fmt=(v,d=2)=>isFinite(v)?v.toLocaleString('pt-BR',{maximumFractionDigits:d}):'–';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P=()=>S.prods[S.sel];
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function snap(){hist.push(JSON.stringify(S));if(hist.length>30)hist.shift();$('undo').disabled=false}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1800)}
+
+function calc(p){
+  const rend=num(p.rend);
+  const rows=p.itens.map(x=>{const unit=num(x.cont)>0?num(x.preco)/num(x.cont):0;const q=x.por?num(x.q)*rend:num(x.q);return{unit,q,cost:unit*q}});
+  const by={ing:0,emb:0,desp:0};rows.forEach((r,i)=>by[p.itens[i].c]=(by[p.itens[i].c]||0)+r.cost);
+  const mao=num(p.min)/60*num(p.hora);
+  const total=rows.reduce((a,r)=>a+r.cost,0)+mao;
+  const porU=rend>0?total/rend:NaN;
+  const m=Math.min(num(p.marg),95)/100;
+  const calcP=porU/(1-m);
+  const step=num(p.arr);
+  const sug=step>0?Math.ceil(calcP/step-1e-9)*step:calcP;
+  const fat=sug*rend, lucro=fat-total;
+  return{rows,by,mao,total,porU,calcP,sug,fat,lucro,rend,m};
+}
+
+function renderTabs(){
+  $('tabs').innerHTML=S.prods.map((p,i)=>`<button data-t="${i}" aria-pressed="${i===S.sel}">${esc(p.nome||'Sem nome')}</button>`).join('')+'<button data-t="new" aria-pressed="false">+ Novo produto</button>';
+}
+function renderItems(){
+  const p=P();
+  if(!p.itens.length){$('items').innerHTML='<div class="empty">Nenhum insumo ainda. Comece pelos ingredientes da receita, depois embalagem e gás.</div>';return}
+  $('items').innerHTML=p.itens.map((x,i)=>`<div class="row" data-i="${i}">
+   <div class="f-nome"><label for="n${i}">Insumo</label><input id="n${i}" data-k="n" value="${esc(x.n)}"></div>
+   <div class="f-cat"><label for="c${i}">Tipo</label><select id="c${i}" data-k="c">${CATS.map(c=>`<option value="${c[0]}"${c[0]===x.c?' selected':''}>${c[1]}</option>`).join('')}</select></div>
+   <div><label for="p${i}">Preço pago (R$)</label><input id="p${i}" type="number" min="0" step="any" data-k="preco" value="${esc(x.preco)}"></div>
+   <div><label for="ct${i}">Conteúdo</label><input id="ct${i}" type="number" min="0" step="any" data-k="cont" value="${esc(x.cont)}"></div>
+   <div><label for="u${i}">Unidade</label><input id="u${i}" data-k="u" value="${esc(x.u)}"></div>
+   <div><label for="q${i}">Qtd. usada</label><input id="q${i}" type="number" min="0" step="any" data-k="q" value="${esc(x.q)}"></div>
+   <div><div class="unit" id="ru${i}"></div><div class="out" id="rc${i}"></div></div>
+   <button class="x" data-del="${i}" aria-label="Remover ${esc(x.n)}">×</button>
+   <label class="chk"><input type="checkbox" id="pu${i}" data-k="por"${x.por?' checked':''}> Um por unidade produzida (multiplica pelo rendimento)</label>
+  </div>`).join('');
+}
+function renderFields(){
+  const p=P();
+  document.querySelectorAll('[data-p]').forEach(e=>e.value=p[e.dataset.p]??'');
+}
+function update(){
+  const p=P(),r=calc(p),u=p.uni||'unidade';
+  r.rows.forEach((x,i)=>{const a=$('ru'+i),b=$('rc'+i);if(!a)return;
+    a.textContent=`${brl(x.unit).replace(/,\d+$/,m=>m)} por ${p.itens[i].u||'un.'}${p.itens[i].por?` · ${fmt(x.q)} usados`:''}`;
+    if(x.unit<0.1&&x.unit>0)a.textContent=`R$ ${fmt(x.unit,4)} por ${p.itens[i].u||'un.'}${p.itens[i].por?` · ${fmt(x.q)} usados`:''}`;
+    b.textContent=brl(x.cost)});
+  $('oMao').textContent=brl(r.mao);
+  $('pLabel').textContent=`Preço sugerido · ${p.nome||'produto'}`;
+  $('pBig').textContent=r.rend>0?brl(r.sug):'R$ –';
+  $('pSub').textContent=r.rend>0?`por ${u}${p.tam?' de '+p.tam:''} · margem ${fmt(r.m*100,1)}%`:'Informe o rendimento no passo 1';
+  $('mCusto').textContent=brl(r.porU);$('mTotal').textContent=brl(r.total);$('mFat').textContent=brl(r.fat);$('mLucro').textContent=brl(r.lucro);
+  const parts=[['Ingredientes',r.by.ing,'--c1'],['Embalagem',r.by.emb,'--c2'],['Gás e despesas',r.by.desp,'--c3'],['Mão de obra',r.mao,'--c4'],['Lucro',Math.max(r.lucro,0),'--c5']];
+  const tot=parts.reduce((a,x)=>a+x[1],0)||1;
+  $('bar').innerHTML=parts.map(x=>`<i style="width:${x[1]/tot*100}%;background:var(${x[2]})"></i>`).join('');
+  $('legend').innerHTML=parts.filter(x=>x[1]>0).map(x=>`<span style="--c:var(${x[2]})">${x[0]} ${fmt(x[1]/tot*100,0)}%</span>`).join('');
+  $('sum').innerHTML=[['Custo dos insumos',brl(r.total-r.mao)],['Mão de obra',brl(r.mao)],['Custo total da receita',brl(r.total)],[`Custo por ${u}`,brl(r.porU)],['Preço calculado (com margem)',brl(r.calcP)],['Preço sugerido',brl(r.sug),1],[`Faturamento (${fmt(r.rend)} × ${brl(r.sug)})`,brl(r.fat)],['Lucro estimado',brl(r.lucro)]]
+    .map(x=>`<div${x[2]?' class="hl"':''}><span>${esc(x[0])}</span><b>${x[1]}</b></div>`).join('');
+  const st=num(p.arr);
+  $('formula').innerHTML=`<p><b>Como chegamos aqui</b></p>
+   <p>Custo total = insumos ${brl(r.total-r.mao)} + mão de obra ${brl(r.mao)} = <b>${brl(r.total)}</b></p>
+   <p>Custo por ${esc(u)} = ${brl(r.total)} ÷ ${fmt(r.rend)} = <b>${brl(r.porU)}</b></p>
+   <p>Preço com margem = ${brl(r.porU)} ÷ (1 − ${fmt(r.m,3)}) = <b>${brl(r.calcP)}</b></p>
+   <p>${st>0?`Arredondando para cima em ${brl(st)}`:'Sem arredondamento'}: <b>${brl(r.sug)}</b></p>`;
+  renderTabs();
+}
+function full(){renderFields();renderItems();update();save()}
+
+document.addEventListener('input',e=>{
+  const t=e.target,p=P();
+  if(t.dataset.p){p[t.dataset.p]=t.type==='number'?t.value:t.value;}
+  else if(t.dataset.k){const i=+t.closest('.row').dataset.i;p.itens[i][t.dataset.k]=t.type==='checkbox'?t.checked:t.value}
+  else return;
+  update();save();
+});
+document.addEventListener('focusin',e=>{if(e.target.matches('[data-p],[data-k]')&&!e.target._s){snap();e.target._s=1;e.target.addEventListener('blur',()=>e.target._s=0,{once:true})}});
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.t!==undefined){
+    if(t.dataset.t==='new'){snap();S.prods.push({nome:'Novo produto',rend:1,uni:'unidade',tam:'',min:0,hora:30,marg:30,arr:'0.5',itens:[]});S.sel=S.prods.length-1;full();$('fNome').select();}
+    else{S.sel=+t.dataset.t;full()}
+  }
+  else if(t.dataset.del!==undefined){snap();P().itens.splice(+t.dataset.del,1);full()}
+  else if(t.id==='addItem'){snap();P().itens.push(it('','ing','','','g',''));full();$('n'+(P().itens.length-1)).focus()}
+  else if(t.id==='dup'){snap();const c=JSON.parse(JSON.stringify(P()));c.nome+=' (cópia)';S.prods.push(c);S.sel=S.prods.length-1;full()}
+  else if(t.id==='del'){if(S.prods.length<2)return toast('É preciso ter pelo menos um produto');snap();S.prods.splice(S.sel,1);S.sel=Math.max(0,S.sel-1);full();toast('Produto excluído · use Desfazer para voltar')}
+  else if(t.id==='undo'){if(!hist.length)return;S=JSON.parse(hist.pop());$('undo').disabled=!hist.length;full()}
+  else if(t.id==='copyTxt'||t.id==='copyTab'){
+    const p=P(),r=calc(p),u=p.uni||'unidade';let txt;
+    if(t.id==='copyTxt'){
+      txt=[`*${p.nome}*${p.tam?' ('+p.tam+')':''}`,...p.itens.map((x,i)=>`• ${x.n}: ${brl(r.rows[i].cost)}`),`• Mão de obra (${fmt(num(p.min))} min × ${brl(num(p.hora))}/h): ${brl(r.mao)}`,
+        `Custo total: ${brl(r.total)}`,`Rendimento: ${fmt(r.rend)} ${u}`,`Custo por ${u}: ${brl(r.porU)}`,`Margem: ${fmt(r.m*100,1)}%`,`*Preço sugerido: ${brl(r.sug)}*`,`Faturamento: ${brl(r.fat)} · Lucro: ${brl(r.lucro)}`].join('\n');
+    }else{
+      const n=v=>isFinite(v)?String(Math.round(v*10000)/10000).replace('.',','):'';
+      txt=[['Produto','Descrição','Unidade','Valor unitário (R$)','Quantidade usada','Custo do produto (R$)'].join('\t'),
+        ...p.itens.map((x,i)=>[x.n,'',x.u,n(r.rows[i].unit),n(r.rows[i].q),n(r.rows[i].cost)].join('\t')),
+        ['Mão de obra','Tempo × valor da hora','hora',n(num(p.hora)),n(num(p.min)/60),n(r.mao)].join('\t'),
+        ['','','','','CUSTO TOTAL',n(r.total)].join('\t'),'',
+        ['Custo por '+u,n(r.porU)].join('\t'),['Preço calculado',n(r.calcP)].join('\t'),['Preço sugerido',n(r.sug)].join('\t'),['Faturamento',n(r.fat)].join('\t'),['Lucro',n(r.lucro)].join('\t')].join('\n');
+    }
+    navigator.clipboard.writeText(txt).then(()=>toast('Copiado'),()=>toast('Não foi possível copiar'));
+  }
+});
+
+function start(d){
+  let s=d&&d.prods?d:null;
+  if(!s){try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}}
+  S=s&&s.prods&&s.prods.length?s:JSON.parse(JSON.stringify(SEED));
+  if(S.sel>=S.prods.length)S.sel=0;
+  full();
+}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
