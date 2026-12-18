@@ -9,10 +9,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
---bg:light-dark(#ffffff,#14120c);--ink:light-dark(#1d1a14,#f3eedf);--soft:light-dark(#6b6556,#a9a28f);
---sun:light-dark(#ffc72c,#3a2e06);--onsun:light-dark(#1d1a14,#ffd760);--line:light-dark(#e6e0cf,#2e2a1f);
---card:light-dark(#fbf8ef,#1c1a12);--red:light-dark(#d9361f,#ff6a50);--field:light-dark(#fff,#0f0d08);
---c1:light-dark(#e3a400,#e8b52a);--c2:light-dark(#2c6fb5,#5d9be0);--c3:light-dark(#9a9384,#7c766a);--c4:light-dark(#d9361f,#ff6a50);--c5:light-dark(#1d1a14,#f3eedf)}
+--bg:light-dark(#ffffff,#161616);--ink:light-dark(#1a1a1a,#f2f2f2);--soft:light-dark(#5f5f5f,#a8a8a8);
+--sun:#ffc72c;--onsun:#1a1a1a;--line:light-dark(#e4e4e4,#2f2f2f);
+--card:light-dark(#f7f7f7,#202020);--red:light-dark(#d9361f,#ff6a50);--field:light-dark(#fff,#111);
+--c1:#f29f05;--c2:#2c6fb5;--c3:#9a9a9a;--c4:#d9361f;--c5:#1a1a1a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -45,7 +45,7 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
 input[type=number]{text-align:right}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
 .items{display:grid;gap:10px}
-.row{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1.2fr) repeat(2,minmax(0,1fr)) minmax(0,.9fr) minmax(0,1fr) minmax(0,1.1fr) 44px;gap:8px;align-items:end;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+.row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.6fr) repeat(2,minmax(0,1fr)) minmax(0,.9fr) minmax(0,1fr) minmax(0,1.1fr) 44px;gap:8px;align-items:end;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
 .row .out{font-weight:700;font-size:18px;text-align:right;padding-bottom:9px;white-space:nowrap}
 .row .unit{font-size:13px;color:var(--soft);text-align:right;padding-bottom:12px;white-space:nowrap}
 .row .x{background:none;border:0;color:var(--soft);font-size:24px;width:44px;height:44px;cursor:pointer;border-radius:8px}
