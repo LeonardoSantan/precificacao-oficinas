@@ -9,10 +9,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
---bg:light-dark(#ffffff,#161616);--ink:light-dark(#1a1a1a,#f2f2f2);--soft:light-dark(#5f5f5f,#a8a8a8);
---sun:#ffc72c;--onsun:#1a1a1a;--line:light-dark(#e4e4e4,#2f2f2f);
---card:light-dark(#f7f7f7,#202020);--red:light-dark(#d9361f,#ff6a50);--field:light-dark(#fff,#111);
---c1:#f29f05;--c2:#2c6fb5;--c3:#9a9a9a;--c4:#d9361f;--c5:#1a1a1a}
+--bg:light-dark(#ffffff,#26272b);--ink:light-dark(#1a1a1a,#e9e9ec);--soft:light-dark(#5f5f5f,#a3a4ab);
+--sun:light-dark(#ffc72c,#303136);--onsun:light-dark(#1a1a1a,#e9e9ec);--price:light-dark(#1a1a1a,#e3bf5f);--line:light-dark(#e4e4e4,#3d3e44);
+--card:light-dark(#f7f7f7,#2e2f34);--red:light-dark(#d9361f,#f08a78);--field:light-dark(#fff,#232428);
+--c1:light-dark(#f29f05,#d9a640);--c2:light-dark(#2c6fb5,#6f9fd4);--c3:light-dark(#9a9a9a,#8a8b92);--c4:light-dark(#d9361f,#e0735f);--c5:light-dark(#1a1a1a,#e9e9ec)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -24,10 +24,10 @@ h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 6px;font-weight:80
 header p{margin:0;max-width:62ch}
 .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 0}
 .tabs button{border:2px solid var(--onsun);background:transparent;color:var(--onsun);border-radius:999px;padding:9px 16px;font:500 15px Rubik,sans-serif;min-height:44px;cursor:pointer}
-.tabs button[aria-pressed=true]{background:var(--onsun);color:var(--sun)}
+.tabs button[aria-pressed=true]{background:var(--onsun);color:light-dark(#ffc72c,#26272b)}
 .hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:end;margin-top:26px}
 .price small{display:block;font-size:17px;font-weight:500}
-.price b{display:block;font-size:clamp(56px,10vw,112px);line-height:.95;font-weight:800;letter-spacing:-.03em}
+.price b{display:block;color:var(--price);font-size:clamp(56px,10vw,112px);line-height:.95;font-weight:800;letter-spacing:-.03em}
 .price span{font-size:17px}
 .mini{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px;border-top:3px solid var(--onsun);padding-top:12px}
 .mini div{font-size:14px}.mini b{display:block;font-size:24px;font-weight:700}
@@ -37,7 +37,7 @@ header p{margin:0;max-width:62ch}
 .legend span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;background:var(--c);vertical-align:-1px}
 main .wrap{display:grid;gap:clamp(28px,4vw,48px)}
 section h2{font-size:clamp(22px,2.6vw,28px);margin:0 0 4px;line-height:1.15;display:flex;gap:12px;align-items:center}
-section h2 em{font-style:normal;flex:none;width:38px;height:38px;border-radius:50%;background:var(--sun);color:var(--onsun);display:grid;place-items:center;font-size:19px}
+section h2 em{font-style:normal;flex:none;width:38px;height:38px;border-radius:50%;background:light-dark(#ffc72c,#e3bf5f);color:#1a1a1a;display:grid;place-items:center;font-size:19px}
 .hint{color:var(--soft);margin:0 0 14px;max-width:72ch}
 label{display:block;font-size:14px;color:var(--soft);margin-bottom:4px}
 input,select{font:16px Rubik,sans-serif;color:var(--ink);background:var(--field);border:1.5px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px;width:100%}
